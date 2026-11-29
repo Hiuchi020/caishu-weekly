@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>彩数周报 · 把 7 个彩种的开奖数据排成一册</title>
+<meta name="description" content="中国福彩 / 体彩 7 个彩种的公开开奖数据周报：频次、遗漏、和值、跨度、形态。每周一本 9 页 A4，PDF 与原始 CSV。不预测、不荐号。">
+<meta property="og:title" content="彩数周报 · 每周一本数据册子">
+<meta property="og:description" content="7 个彩种、近 50 期窗口、9 页 A4。只描述过去发生了什么。">
+<meta property="og:image" content="docs/cover.png">
+<style>
+  :root { --ink:#1a1a1a; --sub:#6b6b6b; --line:#e4e0d8; --red:#c8452f; --blue:#2b5ea8; --bg:#faf8f4; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font-family: -apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+         line-height:1.75; -webkit-font-smoothing:antialiased; }
+  a { color: var(--red); }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 56px 0 36px; border-bottom: 1px solid var(--line); }
+  .kicker { font-size: 11px; letter-spacing: .22em; color: var(--sub); text-transform: uppercase; }
+  h1 { font-family: "Songti SC", serif; font-size: 46px; line-height: 1.25; margin: 14px 0 10px; letter-spacing: -.01em; }
+  h1 em { font-style: normal; color: var(--red); }
+  .lede { font-size: 16px; color: #3f3f3f; max-width: 640px; }
+  .cta { margin: 26px 0 6px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .btn { display: inline-block; padding: 11px 22px; border-radius: 2px; font-size: 14px;
+         text-decoration: none; border: 1px solid var(--ink); color: var(--ink); background: transparent; }
+  .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn.primary:hover { background: var(--red); border-color: var(--red); }
+  .btn:hover { border-color: var(--red); color: var(--red); }
+  .btn.primary:hover { color: #fff; }
+  .meta { font-size: 12px; color: var(--sub); }
+  section { padding: 44px 0; border-bottom: 1px solid var(--line); }
+  h2 { font-family: "Songti SC", serif; font-size: 24px; margin: 0 0 6px; }
+  .sub { color: var(--sub); font-size: 13px; margin-bottom: 22px; }
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .shot { background: #fff; border: 1px solid var(--line); padding: 8px; }
+  .shot img { width: 100%; display: block; }
+  .shot figcaption { font-size: 11px; color: var(--sub); padding-top: 6px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; color: var(--sub); font-size: 11.5px; letter-spacing: .06em; }
+  td.n { font-variant-numeric: tabular-nums; }
+  pre { background: #fff; border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto;
+        font-size: 12.5px; line-height: 1.6; }
+  code { font-family: "SF Mono", Menlo, monospace; font-size: .92em; }
+  .note { font-size: 12.5px; color: var(--sub); }
+  .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 22px 0 6px; }
+  .tier { background: #fff; border: 1px solid var(--line); border-top: 2px solid var(--ink); padding: 18px; }
+  .tier h3 { margin: 0 0 4px; font-size: 14px; }
+  .tier .price { font-family: "Songti SC", serif; font-size: 26px; margin: 6px 0; }
+  .tier p { margin: 0; font-size: 12.5px; color: var(--sub); }
+  footer { padding: 34px 0 60px; font-size: 12px; color: var(--sub); }
+  footer a { color: var(--sub); }
+  @media (max-width: 760px) {
+    h1 { font-size: 32px; }
+    .shots, .tiers, .cols { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">Cai Shu Weekly · 数据刊物 · 第 49 期</div>
+    <h1>把 7 个彩种的<br><em>开奖数据排成一册</em></h1>
+    <p class="lede">频次、遗漏、和值、跨度、形态。数据全部来自福彩与体彩的公开接口，
+      每周重算一次，排成 9 页 A4。不预测、不荐号、不承诺中奖 —— 卖的是整理好的事实。</p>
+    <div class="cta">
+      <a class="btn primary" id="subTop" href="#">订阅周报</a>
+      <a class="btn" href="docs/sample.pdf">看样张（9 页 PDF）</a>
+      <span class="meta">350 期 · 7 个彩种 · 2026-11-29 更新</span>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>册子长什么样</h2>
+    <p class="sub">封面、每个彩种一页、封底说明。A4，可直接打印或存手机。</p>
+    <div class="shots">
+      <figure class="shot"><img src="docs/cover.png" alt="封面"><figcaption>封面 · 本期 6 个彩种开奖卡与目录</figcaption></figure>
+      <figure class="shot"><img src="docs/page-ssq.png" alt="双色球页"><figcaption>双色球 · 热号、遗漏、冷号、和值跨度</figcaption></figure>
+      <figure class="shot"><img src="docs/page-kl8.png" alt="快乐8页"><figcaption>快乐8 · 80 选 20 的全量频次</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>里面有什么数字</h2>
+    <p class="sub">窗口固定近 50 期，口径写在封底，可复算。</p>
+    <div class="cols">
+      <div>
+        <table>
+          <tr><th>指标</th><th>定义</th></tr>
+          <tr><td>频次</td><td>窗口内每个号码出现次数</td></tr>
+          <tr><td>当前遗漏</td><td>距最近一次开出过了多少期</td></tr>
+          <tr><td>历史最长空档</td><td>窗口内该号最久没出的长度</td></tr>
+          <tr><td>和值 / 跨度</td><td>开奖号之和 / 最大减最小</td></tr>
+          <tr><td>奇偶 · 三区形态</td><td>奇数个数比 / 三个区间的分布</td></tr>
+        </table>
+      </div>
+      <div>
+        <pre><code>$ python3 scripts/report.py ssq
+## 双色球 · 近 50 期
+- 最新：2026137 2026-11-29 —— 02 07 09 12 18 29 + 12
+- 热号：30(16), 04(15), 22(15), 13(13), 14(12), 24(12)
+- 冷号：08(3), 03(5), 28(5), 32(5)
+- 最长遗漏：08(36期), 24(16期), 23(13期), 15(12期)
+- 和值中枢 103，跨度中枢 25
+- 蓝球：最活跃 11（6 次），遗漏最久 01（43 期）</code></pre>
+        <p class="note"><code>scripts/report.py</code> 只读 <code>data/*.csv</code>，无第三方依赖。
+          册子里的每个数字都能用这条命令复现。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>订阅</h2>
+    <p class="sub">付款后在爱发电私信自动收到 PDF，无需等待人工。</p>
+    <div class="tiers">
+      <div class="tier"><h3>单期</h3><div class="price">¥19.9</div><p>当期 9 页 PDF + 封面图</p></div>
+      <div class="tier"><h3>季度 · 13 期</h3><div class="price">¥99</div><p>每周一出刊，自动送达</p></div>
+      <div class="tier"><h3>数据包</h3><div class="price">¥199</div><p>7 彩种原始 CSV + JSON，按月更新</p></div>
+    </div>
+    <div class="cta"><a class="btn primary" id="subBottom" href="#">去爱发电订阅</a>
+      <a class="btn" href="docs/sample.pdf">先看样张</a></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>数据从哪来</h2>
+    <div class="cols">
+      <div>
+        <table>
+          <tr><th>彩种</th><th>来源</th></tr>
+          <tr><td>双色球 / 福彩3D / 七乐彩 / 快乐8</td><td>中国福利彩票发行管理中心</td></tr>
+          <tr><td>大乐透 / 排列3 / 排列5</td><td>中国体育彩票</td></tr>
+        </table>
+        <p class="note">两源交叉校验：同一期号在两边号码一致才入库。断更时按封底写明的备用源切换。</p>
+      </div>
+      <div>
+        <p class="note"><strong>边界。</strong>本刊只陈述历史统计，不预测、不推荐号码、不承诺任何中奖概率。
+          彩票是负期望游戏，任何「必中」说法都是假的。把它当投资依据是误用，
+          把它当数据读物，它才对得起这个价。</p>
+        <p class="note">代码 MIT；数据版权归发行机构，本仓库仅作整理与展示，不作商用转售。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    彩数周报 Cai Shu Weekly · 作者 <a href="https://github.com/Hiuchi020">Hiuchi020</a> ·
+    <a href="docs/sample.pdf">样张</a> ·
+    <a href="https://github.com/Hiuchi020/caishu-weekly">源码</a><br>
+    由脚本每周自动抓取、排版、出刊。发现数据异常以发行机构公告为准。
+  </div>
+</footer>
+
+<script>
+  // 上架后把这里换成你的爱发电主页，例如 https://ifdian.net/a/hiuchi
+  var SUBSCRIBE = "https://ifdian.net/a/YOUR_ID";
+  ["subTop", "subBottom"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.href = SUBSCRIBE;
+  });
+</script>
+</body>
+</html>
